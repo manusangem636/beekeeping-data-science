@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BeeWise Honey Production Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#f4f4f4;color:#1f2328;font-size:14px;line-height:1.6}
+  .header{background:#0f62fe;color:#fff;padding:20px 32px;display:flex;align-items:center;justify-content:space-between}
+  .header-title{font-size:22px;font-weight:600;letter-spacing:-0.3px}
+  .header-sub{font-size:12px;opacity:.8;margin-top:2px}
+  .badge{background:rgba(255,255,255,.18);border-radius:4px;padding:4px 10px;font-size:11px;font-weight:500}
+  .container{max-width:1400px;margin:0 auto;padding:24px}
+  .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:24px}
+  .kpi-card{background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:16px;border-top:3px solid #0f62fe}
+  .kpi-card.green{border-top-color:#24a148}.kpi-card.orange{border-top-color:#ff832b}
+  .kpi-card.purple{border-top-color:#8a3ffc}.kpi-card.teal{border-top-color:#009d9a}.kpi-card.red{border-top-color:#da1e28}
+  .kpi-label{font-size:11px;color:#6f6f6f;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+  .kpi-value{font-size:22px;font-weight:700;color:#0f62fe;line-height:1.1}
+  .kpi-card.green .kpi-value{color:#24a148}.kpi-card.orange .kpi-value{color:#ff832b}
+  .kpi-card.purple .kpi-value{color:#8a3ffc}.kpi-card.teal .kpi-value{color:#009d9a}.kpi-card.red .kpi-value{color:#da1e28}
+  .kpi-sub{font-size:11px;color:#6f6f6f;margin-top:4px}
+  .controls{background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .ctrl-label{font-size:12px;color:#6f6f6f;font-weight:500;margin-bottom:4px}
+  .ctrl-group{display:flex;flex-direction:column}
+  select{border:1px solid #c6c6c6;background:#fff;padding:6px 10px;border-radius:4px;font-size:13px;color:#1f2328;cursor:pointer;min-width:140px}
+  select:focus{outline:2px solid #0f62fe;border-color:#0f62fe}
+  .charts-grid{display:grid;gap:16px;margin-bottom:16px}
+  .row-2{grid-template-columns:1fr 1fr}.row-21{grid-template-columns:2fr 1fr}.row-12{grid-template-columns:1fr 2fr}
+  .chart-card{background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:16px}
+  .chart-title{font-size:13px;font-weight:600;color:#1f2328;margin-bottom:4px}
+  .chart-desc{font-size:11px;color:#6f6f6f;margin-bottom:12px;line-height:1.4}
+  .insights-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+  .insight-card{background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:16px;border-left:3px solid #0f62fe}
+  .insight-card.warn{border-left-color:#ff832b}.insight-card.good{border-left-color:#24a148}
+  .insight-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:#0f62fe;margin-bottom:6px}
+  .insight-card.warn .insight-title{color:#ff832b}.insight-card.good .insight-title{color:#24a148}
+  .insight-text{font-size:12px;color:#393939;line-height:1.6}
+  .section-header{font-size:15px;font-weight:600;color:#1f2328;margin:24px 0 12px;padding-bottom:6px;border-bottom:2px solid #e0e0e0}
+  footer{text-align:center;padding:20px;border-top:1px solid #e0e0e0;margin-top:28px;color:#8d8d8d;font-size:11px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">🍯 BeeWise Honey Production Analytics Dashboard</div>
+    <div class="header-sub">US State-Level Honey Industry · 1995–2021 · 1,115 Records · 44 States · Source: BeeWise_PowerBI_Import_Workbook.xlsx</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <span class="badge">EDA Dashboard</span>
+    <span class="badge">PowerBI Dataset</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="section-header">📊 Executive KPI Summary</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Production</div>
+      <div class="kpi-value">3.18B lbs</div>
+      <div class="kpi-sub">All states, 1995–2021</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Total Value</div>
+      <div class="kpi-value">$6.32B</div>
+      <div class="kpi-sub">Economic value produced</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Total Colonies</div>
+      <div class="kpi-value">69.6M</div>
+      <div class="kpi-sub">Bee colonies tracked</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Avg Price/lb</div>
+      <div class="kpi-value">$140.6</div>
+      <div class="kpi-sub">Avg across all records</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Avg Yield/Colony</div>
+      <div class="kpi-value">59.7 lbs</div>
+      <div class="kpi-sub">Pounds per colony avg</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Total Stocks</div>
+      <div class="kpi-value">1.31B lbs</div>
+      <div class="kpi-sub">Honey in stock</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <span style="font-size:12px;font-weight:600;color:#0f62fe">🔍 Interactive Filters</span>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Highlight Era</div>
+      <select id="eraFilter" onchange="highlightEra()">
+        <option value="all">All Years (1995–2021)</option>
+        <option value="early">1995–2001: Early Era</option>
+        <option value="growth">2002–2009: Growth Era</option>
+        <option value="recent">2010–2021: Recent Era</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Chart Theme</div>
+      <select id="themeFilter" onchange="applyTheme()">
+        <option value="blue">IBM Blue (default)</option>
+        <option value="green">Forest Green</option>
+        <option value="purple">Royal Purple</option>
+      </select>
+    </div>
+    <div style="margin-left:auto;font-size:11px;color:#6f6f6f">1,115 records · 44 US states · 27 years</div>
+  </div>
+
+  <div class="section-header">📈 Time-Series Trends (1995–2021)</div>
+  <div class="charts-grid row-2">
+    <div class="chart-card">
+      <div class="chart-title">Annual Honey Production (Million lbs)</div>
+      <div class="chart-desc">Total US honey production peaked at 220M lbs in 2000 and declined sharply to 23M lbs by 2021 — an 89% fall. The steep drop from 2009–2012 coincides with Colony Collapse Disorder crisis reports.</div>
+      <div id="lineProduction" style="height:280px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Average Honey Price per Pound ($/lb) · 1995–2017</div>
+      <div class="chart-desc">Price rose steadily from $74.8/lb (1995) to $302.8/lb (2017) — a 4× increase over 22 years. The 2002 jump (+51%) was especially sharp, likely from post-9/11 trade and supply disruptions.</div>
+      <div id="linePrice" style="height:280px"></div>
+    </div>
+  </div>
+  <div class="charts-grid row-2">
+    <div class="chart-card">
+      <div class="chart-title">Total Bee Colonies (Millions)</div>
+      <div class="chart-desc">Colony count remained stable at 2.3–2.8M for 27 years despite massive production declines. This reveals that yield per colony — not colony numbers — is the primary driver of output losses.</div>
+      <div id="lineColonies" style="height:260px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Total Value of Production ($M)</div>
+      <div class="chart-desc">Despite production volume falling 89%, economic value grew from $137M (1995) to $384M (2014). Price appreciation more than compensated for lower volumes, sustaining industry revenue.</div>
+      <div id="lineValue" style="height:260px"></div>
+    </div>
+  </div>
+
+  <div class="section-header">🏆 State Performance Rankings</div>
+  <div class="charts-grid row-2">
+    <div class="chart-card">
+      <div class="chart-title">Top 10 States — Total Production (Million lbs)</div>
+      <div class="chart-desc">North Dakota leads with 513.7M lbs — 21% more than #2 California (423.9M). The top 3 states (ND, CA, SD) produce 40% of all US honey. These states feature vast farmland and optimal pollinator conditions.</div>
+      <div id="barTop10Prod" style="height:300px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Bottom 10 States — Total Production (Million lbs)</div>
+      <div class="chart-desc">Maryland (2.0M) and Oklahoma (2.1M) are the least productive states. Eastern seaboard states generally score low due to urbanization, smaller agricultural footprints, and fewer flowering crops.</div>
+      <div id="barBot10Prod" style="height:300px"></div>
+    </div>
+  </div>
+  <div class="charts-grid row-2">
+    <div class="chart-card">
+      <div class="chart-title">Top 15 States — Average Price per Pound ($/lb)</div>
+      <div class="chart-desc">Small-output eastern states command the highest prices: Virginia ($237.8), Illinois ($216.4), North Carolina ($205.2). This is consistent with premium artisan/local honey markets in densely populated areas.</div>
+      <div id="barAvgPrice" style="height:300px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 15 States — Average Yield per Colony (lbs)</div>
+      <div class="chart-desc">Hawaii leads yield at 103.8 lbs/colony (74% above national avg) thanks to year-round warm climate and diverse flora. Southern states (Louisiana, Mississippi) also exceed 86 lbs/colony with long flowering seasons.</div>
+      <div id="barAvgYield" style="height:300px"></div>
+    </div>
+  </div>
+
+  <div class="section-header">🥧 Production Share &amp; Economic Value</div>
+  <div class="charts-grid row-21">
+    <div class="chart-card">
+      <div class="chart-title">Honey Production Share — Top 5 States vs. Others (Doughnut)</div>
+      <div class="chart-desc">Top 5 states control 55.7% of cumulative US production. North Dakota alone commands 16.2%. The "Others" slice (44.3%) is shared among 39 remaining states — highlighting extreme geographic concentration.</div>
+      <div id="pieProd" style="height:340px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 10 States — Value of Production ($M)</div>
+      <div class="chart-desc">North Dakota generates the highest all-time economic value at $1.19B. California follows at $654M. High-volume producers dominate economic contribution even though their per-pound prices are lower.</div>
+      <div id="barTopValue" style="height:340px"></div>
+    </div>
+  </div>
+
+  <div class="section-header">📊 Frequency Distributions</div>
+  <div class="charts-grid row-2">
+    <div class="chart-card">
+      <div class="chart-title">Yield per Colony Distribution (Histogram)</div>
+      <div class="chart-desc">Right-skewed distribution with the majority of records (461 of 1,115) in the 40–60 lbs range. Only 11 records exceed 120 lbs/colony — representing Hawaii and exceptional growing-season years in southern states.</div>
+      <div id="histYield" style="height:270px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Average Price per Pound Distribution (Histogram)</div>
+      <div class="chart-desc">The large $0–40 bin (160 records) captures early-era years before 2002. The wide spread from $60 to $350 reflects the sustained price appreciation from 2002–2017. No single price range dominates post-2001.</div>
+      <div id="histPrice" style="height:270px"></div>
+    </div>
+  </div>
+
+  <div class="section-header">📦 Outlier Detection — Box Plot</div>
+  <div class="charts-grid" style="grid-template-columns:1fr">
+    <div class="chart-card">
+      <div class="chart-title">Yield per Colony (lbs) — Box Plot by Year (1995–2021)</div>
+      <div class="chart-desc">Median yield declined from 67 lbs (1995) to 46 lbs (2021). The IQR narrowed over time, suggesting shrinking differences between states. Upper whisker outliers (Hawaii, Louisiana) are consistently above 100 lbs. The lower range stabilised around 27–32 lbs.</div>
+      <div id="boxYield" style="height:320px"></div>
+    </div>
+  </div>
+
+  <div class="section-header">🔵 Scatter Plot — Colony Size vs. Production Output</div>
+  <div class="charts-grid" style="grid-template-columns:1fr">
+    <div class="chart-card">
+      <div class="chart-title">Colony Count (thousands) vs. Honey Production (million lbs) — Pearson r = 0.74</div>
+      <div class="chart-desc">Strong positive correlation (r=0.74): states with more colonies produce significantly more honey. California and North Dakota anchor the upper-right cluster. Hover tooltips show state name and year. Bubble size scales with production volume.</div>
+      <div id="scatterPlot" style="height:360px"></div>
+    </div>
+  </div>
+
+  <div class="section-header">🔥 Correlation Analysis</div>
+  <div class="charts-grid row-12">
+    <div class="chart-card">
+      <div class="chart-title">Pearson Correlation Matrix — All Numeric Variables</div>
+      <div class="chart-desc">Colonies_Number ↔ Value_Of_Production (r=0.905): strongest relationship. Production ↔ Stocks (r=0.808): higher output correlates with higher reserves. Average_Price is negatively correlated with all production metrics — large producers sell at lower commodity prices.</div>
+      <div id="heatmap" style="height:380px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">All 44 States — Total Production Ranking (Million lbs)</div>
+      <div class="chart-desc">Power-law distribution: top 5 states account for over 55% of output while the bottom 20 states collectively contribute less than 10%. Color intensity maps to production tier (dark blue = high, light blue = low).</div>
+      <div id="barAllStates" style="height:380px"></div>
+    </div>
+  </div>
+
+  <div class="section-header">💡 Key Findings &amp; Actionable Recommendations</div>
+  <div class="insights-grid">
+    <div class="insight-card">
+      <div class="insight-title">📉 Severe Production Decline</div>
+      <div class="insight-text">US honey production fell 89% from 220M lbs (2000) to 23M lbs (2021). This is consistent with Colony Collapse Disorder and habitat loss. <strong>Action:</strong> Invest in pollinator-friendly crop rotations, reduce pesticide exposure, and expand native wildflower corridors near apiaries.</div>
+    </div>
+    <div class="insight-card good">
+      <div class="insight-title">💰 Price Rise Sustains Industry Revenue</div>
+      <div class="insight-text">Average price grew 4× from $75/lb (1995) to $303/lb (2017), lifting total value from $137M to $384M. <strong>Action:</strong> Beekeepers should invest in product certification (organic, raw, local) to maintain premium pricing and differentiate from lower-cost imports.</div>
+    </div>
+    <div class="insight-card warn">
+      <div class="insight-title">⚠️ Geographic Concentration Risk</div>
+      <div class="insight-text">North Dakota, California, and South Dakota supply 40% of all US honey. <strong>Action:</strong> Federal diversification incentives should target mid-tier states (Texas, Montana, Minnesota) to build a more geographically resilient supply chain against climate or disease shocks.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-title">🐝 Yield per Colony Declining</div>
+      <div class="insight-text">Colony count held steady at 2.3–2.8M but yield per colony fell from ~67 lbs (1995) to ~46 lbs (2021) — a 31% decline. <strong>Action:</strong> Research programs should focus on colony health monitoring, varroa mite management, and improved queen genetics to restore per-colony productivity.</div>
+    </div>
+    <div class="insight-card good">
+      <div class="insight-title">🌺 Hawaii &amp; South as Yield Leaders</div>
+      <div class="insight-text">Hawaii (103.8 lbs/colony), Louisiana (92.8), and Mississippi (86.7) far exceed the 59.7 lb national average. <strong>Action:</strong> Study and replicate best practices from these states — specifically forage diversity, hive density management, and seasonal migration patterns.</div>
+    </div>
+    <div class="insight-card warn">
+      <div class="insight-title">📊 Inverse Price–Volume Relationship</div>
+      <div class="insight-text">Average price is negatively correlated with all production metrics (r ≈ –0.17 to –0.19). High-volume commodity states price lower; small eastern states price higher. <strong>Action:</strong> Small producers should lean into local/artisan branding to maximise per-pound margins, rather than competing on volume.</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Made with IBM Bob &nbsp;·&nbsp; Data Source: BeeWise_PowerBI_Import_Workbook.xlsx &nbsp;·&nbsp; 1,115 records · 44 US States · 1995–2021
+</footer>
+
+<script>
+const IBM_BLUE='#0f62fe',IBM_GREEN='#24a148',IBM_ORANGE='#ff832b',IBM_PURPLE='#8a3ffc',IBM_TEAL='#009d9a',IBM_RED='#da1e28';
+const PALETTE=['#0f62fe','#24a148','#ff832b','#8a3ffc','#009d9a','#da1e28','#1192e8','#fa4d56','#6929c4','#198038'];
+
+const yearlyProd=[[1995,210.3],[1996,198.0],[1997,191.2],[1998,219.3],[1999,204.6],[2000,220.3],[2001,185.4],[2002,170.7],[2003,180.7],[2004,182.4],[2005,173.9],[2006,154.1],[2007,147.6],[2008,160.1],[2009,143.3],[2010,44.8],[2011,36.6],[2012,31.7],[2013,38.0],[2014,41.0],[2015,41.8],[2016,40.8],[2017,30.5],[2018,29.0],[2019,40.5],[2020,39.4],[2021,23.2]];
+const yearlyColonies=[[1995,2.639],[1996,2.56],[1997,2.565],[1998,2.618],[1999,2.674],[2000,2.617],[2001,2.5],[2002,2.516],[2003,2.582],[2004,2.533],[2005,2.392],[2006,2.375],[2007,2.424],[2008,2.286],[2009,2.447],[2010,2.666],[2011,2.466],[2012,2.509],[2013,2.607],[2014,2.709],[2015,2.63],[2016,2.74],[2017,2.649],[2018,2.792],[2019,2.782],[2020,2.673],[2021,2.668]];
+const yearlyPrice=[[1995,74.8],[1996,99.6],[1997,91.3],[1998,83.7],[1999,80.3],[2000,79],[2001,88.5],[2002,133.2],[2003,151.1],[2004,132.3],[2005,116.3],[2006,134.3],[2007,140.2],[2008,160.9],[2009,176.2],[2010,192.9],[2011,216.7],[2012,236.7],[2013,260.7],[2014,282],[2015,292.6],[2016,291.9],[2017,302.8]];
+const yearlyValue=[[1995,137.3],[1996,179.8],[1997,145.6],[1998,146.0],[1999,124.2],[2000,131.0],[2001,126.3],[2002,220.7],[2003,254.8],[2004,199.0],[2005,155.6],[2006,159.4],[2007,155.9],[2008,224.1],[2009,207.6],[2010,278.4],[2011,258.7],[2012,280.7],[2013,315.1],[2014,384.5],[2015,322.5],[2016,335.3],[2017,326.2],[2018,330.8],[2019,303.4],[2020,301.8],[2021,314.4]];
+const top10Prod=[["North Dakota",513.7],["California",423.9],["South Dakota",355.7],["Florida",280.9],["Montana",197.2],["Minnesota",176.6],["Texas",129.4],["Michigan",101.1],["Wisconsin",99.9],["Idaho",87.2]];
+const bot10Prod=[["Maryland",2.0],["Oklahoma",2.1],["South Carolina",2.8],["Kentucky",3.2],["Maine",4.8],["Virginia",5.2],["West Virginia",6.4],["Tennessee",6.9],["New Jersey",6.9],["Vermont",7.0]];
+const avgPriceByState=[["Virginia",237.8],["Illinois",216.4],["North Carolina",205.2],["Nevada",204.5],["Kentucky",201.9],["Tennessee",197],["New Jersey",194.9],["West Virginia",191.2],["South Carolina",176],["Maine",173.8],["Vermont",173.7],["Ohio",163.6],["Indiana",154.9],["Pennsylvania",153],["Alabama",150.3]];
+const avgYieldByState=[["Hawaii",103.8],["Louisiana",92.8],["Mississippi",86.7],["North Dakota",83.9],["Montana",79.6],["Florida",72.4],["South Dakota",72.2],["Texas",71.1],["Wisconsin",70.2],["Arkansas",69.9],["Minnesota",69.8],["Ohio",65.3],["Michigan",64.9],["New York",64.6],["Nebraska",64]];
+const pieProd=[["North Dakota",513.7],["California",423.9],["South Dakota",355.7],["Florida",280.9],["Montana",197.2],["Others (39 states)",1407.7]];
+const top10Value=[["North Dakota",1186.2],["California",654.0],["South Dakota",619.1],["Florida",509.7],["Montana",406.6],["Minnesota",310.5],["Texas",284.7],["Michigan",217.8],["New York",177.9],["Wisconsin",176.4]];
+const yieldHist=[["0–20 lbs",2],["20–40",148],["40–60",461],["60–80",331],["80–100",129],["100–120",33],["120–140",9],["140–160",2],["160+",0]];
+const priceHist=[["$0–40",160],["$40–60",30],["$60–80",144],["$80–100",96],["$100–120",95],["$120–140",100],["$140–160",108],["$160–180",56],["$180–200",81],["$200+",179]];
+const boxData=[{"y":1995,"q":[29,52,67,80,129]},{"y":1996,"q":[23,59,70,80,155]},{"y":1997,"q":[19,58,65,74,146]},{"y":1998,"q":[26,51,66,83,128]},{"y":1999,"q":[22,50,66,77,114]},{"y":2000,"q":[21,49,65,86,121]},{"y":2001,"q":[20,51,65,79,106]},{"y":2002,"q":[35,52,62,80,136]},{"y":2003,"q":[19,50,65,74,113]},{"y":2004,"q":[27,54,65,78,105]},{"y":2005,"q":[26,50,66,75,131]},{"y":2006,"q":[23,48,56,75,98]},{"y":2007,"q":[26,46,58,68,105]},{"y":2008,"q":[29,48,61,71,98]},{"y":2009,"q":[32,41,50,63,104]},{"y":2010,"q":[27,41,58,67,98]},{"y":2011,"q":[30,43,53,63,115]},{"y":2012,"q":[32,48,54,63,118]},{"y":2013,"q":[32,43,48,60,116]},{"y":2014,"q":[28,43,55,65,112]},{"y":2015,"q":[27,45,52,67,102]},{"y":2016,"q":[27,39,50,68,113]},{"y":2017,"q":[28,41,46,65,131]},{"y":2018,"q":[31,41,46,56,103]},{"y":2019,"q":[28,41,48,59,86]},{"y":2020,"q":[29,39,47,57,105]},{"y":2021,"q":[30,39,46,55,93]}];
+const scatterData=[[16,0.928,"Alabama",1995],[125,6.0,"Idaho",1995],[230,19.78,"Florida",1998],[440,30.8,"California",2000],[480,32.16,"North Dakota",2003],[420,31.08,"North Dakota",2007],[210,14.91,"Florida",2003],[150,10.2,"Florida",2009],[245,1.03,"Florida",2014],[490,9.27,"North Dakota",2014],[490,9.43,"North Dakota",2015],[485,6.81,"North Dakota",2016],[455,4.38,"North Dakota",2017],[550,4.75,"North Dakota",2018],[520,6.42,"North Dakota",2019],[495,8.11,"North Dakota",2020],[515,2.27,"North Dakota",2021],[7,0.245,"Maryland",1995],[230,22.54,"Florida",1997],[280,26.88,"North Dakota",2001],[145,9.57,"Montana",2003],[120,8.88,"Minnesota",2005],[130,8.84,"Montana",2007],[71,5.18,"Georgia",2008],[157,2.91,"Montana",2010],[145,3.2,"Montana",2011],[159,5.23,"Montana",2013],[38,2.39,"Arizona",1997],[82,6.81,"Texas",1996],[165,13.5,"Minnesota",1995],[240,20.4,"South Dakota",1995],[106,8.48,"Montana",1995]];
+const corrMatrix={"Colonies_Number":{"Colonies_Number":1,"Yield_Per_Colony":0.201,"Production":0.737,"Stocks":0.801,"Average_Price":-0.166,"Value_Of_Production":0.905},"Yield_Per_Colony":{"Colonies_Number":0.201,"Yield_Per_Colony":1,"Production":0.413,"Stocks":0.344,"Average_Price":-0.187,"Value_Of_Production":0.21},"Production":{"Colonies_Number":0.737,"Yield_Per_Colony":0.413,"Production":1,"Stocks":0.808,"Average_Price":-0.194,"Value_Of_Production":0.521},"Stocks":{"Colonies_Number":0.801,"Yield_Per_Colony":0.344,"Production":0.808,"Stocks":1,"Average_Price":-0.173,"Value_Of_Production":0.689},"Average_Price":{"Colonies_Number":-0.166,"Yield_Per_Colony":-0.187,"Production":-0.194,"Stocks":-0.173,"Average_Price":1,"Value_Of_Production":-0.079},"Value_Of_Production":{"Colonies_Number":0.905,"Yield_Per_Colony":0.21,"Production":0.521,"Stocks":0.689,"Average_Price":-0.079,"Value_Of_Production":1}};
+const allStateProd=[["North Dakota",513.7],["California",423.9],["South Dakota",355.7],["Florida",280.9],["Montana",197.2],["Minnesota",176.6],["Texas",129.4],["Michigan",101.1],["Wisconsin",99.9],["Idaho",87.2],["New York",78.4],["Nebraska",63.7],["Louisiana",60.6],["Georgia",57.4],["Washington",53.2],["Arkansas",51.8],["Iowa",48.6],["Wyoming",43.9],["Oregon",43.8],["Arizona",38.8],["Colorado",32.7],["Ohio",22.5],["Pennsylvania",21.4],["Mississippi",21.2],["Utah",20.4],["Missouri",17.9],["Hawaii",15.4],["Alabama",14.5],["Kansas",14.1],["New Mexico",10.1],["Illinois",9.9],["Indiana",9.7],["North Carolina",8.9],["Nevada",7.4],["Vermont",7.0],["New Jersey",6.9],["Tennessee",6.9],["West Virginia",6.4],["Virginia",5.2],["Maine",4.8],["Kentucky",3.2],["South Carolina",2.8],["Oklahoma",2.1],["Maryland",2.0]];
+
+let currentColor=IBM_BLUE;
+const charts={};
+
+function mkLine(id,xData,series,color){
+  const c=echarts.init(document.getElementById(id));
+  charts[id]={c,xData,series,type:'line'};
+  renderLine(c,xData,series,color||IBM_BLUE);
+  window.addEventListener('resize',()=>c.resize());
+}
+function renderLine(c,xData,series,color){
+  c.setOption({
+    grid:{top:30,right:20,bottom:30,left:60},
+    tooltip:{trigger:'axis',backgroundColor:'#fff',borderColor:'#e0e0e0',textStyle:{color:'#1f2328',fontSize:12}},
+    xAxis:{type:'category',data:xData,axisLabel:{fontSize:11,color:'#6f6f6f'},axisLine:{lineStyle:{color:'#e0e0e0'}}},
+    yAxis:{type:'value',axisLabel:{fontSize:11,color:'#6f6f6f'},splitLine:{lineStyle:{color:'#f4f4f4'}}},
+    series:series.map((s)=>({name:s.name,type:'line',data:s.data,smooth:true,lineStyle:{width:2.5,color:color},itemStyle:{color:color},symbol:'circle',symbolSize:4,areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:color+'44'},{offset:1,color:'transparent'}]}}}))
+  });
+}
+
+function mkBar(id,labels,data,color,horizontal,fs){
+  const c=echarts.init(document.getElementById(id));
+  charts[id]={c,labels,data,type:'bar',horizontal};
+  renderBar(c,labels,data,color||IBM_BLUE,horizontal,fs);
+  window.addEventListener('resize',()=>c.resize());
+}
+function renderBar(c,labels,data,color,horizontal,fs){
+  const opt={
+    grid:{top:16,right:horizontal?80:20,bottom:horizontal?16:44,left:horizontal?130:50,containLabel:false},
+    tooltip:{trigger:'axis',backgroundColor:'#fff',borderColor:'#e0e0e0',textStyle:{color:'#1f2328',fontSize:12}},
+    series:[{type:'bar',data:data,itemStyle:{color:color,borderRadius:horizontal?[0,3,3,0]:[3,3,0,0]},label:{show:true,position:horizontal?'right':'top',fontSize:10,color:'#6f6f6f',formatter:v=>v.value>0?parseFloat(v.value).toFixed(1):''}}]
+  };
+  if(horizontal){
+    opt.yAxis={type:'category',data:labels,axisLabel:{fontSize:fs||11,color:'#1f2328',width:120,overflow:'truncate'},axisLine:{lineStyle:{color:'#e0e0e0'}}};
+    opt.xAxis={type:'value',axisLabel:{fontSize:10,color:'#6f6f6f'},splitLine:{lineStyle:{color:'#f4f4f4'}}};
+  } else {
+    opt.xAxis={type:'category',data:labels,axisLabel:{fontSize:10,color:'#1f2328',rotate:30,interval:0},axisLine:{lineStyle:{color:'#e0e0e0'}}};
+    opt.yAxis={type:'value',axisLabel:{fontSize:10,color:'#6f6f6f'},splitLine:{lineStyle:{color:'#f4f4f4'}}};
+  }
+  c.setOption(opt);
+}
+
+// --- LINE CHARTS ---
+mkLine('lineProduction',yearlyProd.map(d=>d[0]),[{name:'Production (M lbs)',data:yearlyProd.map(d=>d[1])}],IBM_BLUE);
+mkLine('linePrice',yearlyPrice.map(d=>d[0]),[{name:'Avg Price ($/lb)',data:yearlyPrice.map(d=>d[1])}],IBM_GREEN);
+mkLine('lineColonies',yearlyColonies.map(d=>d[0]),[{name:'Colonies (M)',data:yearlyColonies.map(d=>d[1])}],IBM_ORANGE);
+mkLine('lineValue',yearlyValue.map(d=>d[0]),[{name:'Value ($M)',data:yearlyValue.map(d=>d[1])}],IBM_PURPLE);
+
+// --- BAR CHARTS ---
+mkBar('barTop10Prod',top10Prod.map(d=>d[0]),top10Prod.map(d=>d[1]),IBM_BLUE,true);
+mkBar('barBot10Prod',bot10Prod.map(d=>d[0]),bot10Prod.map(d=>d[1]),IBM_RED,true);
+mkBar('barAvgPrice',avgPriceByState.map(d=>d[0]),avgPriceByState.map(d=>d[1]),IBM_PURPLE,true);
+mkBar('barAvgYield',avgYieldByState.map(d=>d[0]),avgYieldByState.map(d=>d[1]),IBM_TEAL,true);
+mkBar('barTopValue',top10Value.map(d=>d[0]).reverse(),top10Value.map(d=>d[1]).reverse(),IBM_GREEN,true,10);
+
+// --- PIE ---
+(()=>{
+  const c=echarts.init(document.getElementById('pieProd'));
+  c.setOption({
+    tooltip:{trigger:'item',formatter:'{b}: {c}M lbs ({d}%)',backgroundColor:'#fff',borderColor:'#e0e0e0',textStyle:{color:'#1f2328',fontSize:12}},
+    legend:{bottom:4,left:'center',textStyle:{fontSize:11,color:'#6f6f6f'},itemWidth:10,itemHeight:10},
+    series:[{type:'pie',radius:['38%','68%'],center:['50%','46%'],data:pieProd.map((d,i)=>({name:d[0],value:d[1],itemStyle:{color:PALETTE[i]}})),label:{formatter:'{b}\n{d}%',fontSize:11},labelLine:{length:12,length2:8},emphasis:{scale:true,scaleSize:5}}]
+  });
+  window.addEventListener('resize',()=>c.resize());
+})();
+
+// --- HISTOGRAMS ---
+(()=>{
+  const c=echarts.init(document.getElementById('histYield'));
+  c.setOption({grid:{top:20,right:20,bottom:50,left:55},tooltip:{trigger:'axis',backgroundColor:'#fff',borderColor:'#e0e0e0',textStyle:{color:'#1f2328',fontSize:12}},xAxis:{type:'category',data:yieldHist.map(d=>d[0]),axisLabel:{fontSize:10,color:'#1f2328',rotate:30},name:'Yield per Colony',nameLocation:'middle',nameGap:36,nameTextStyle:{fontSize:11,color:'#6f6f6f'}},yAxis:{type:'value',name:'Frequency',nameLocation:'middle',nameGap:38,axisLabel:{fontSize:10,color:'#6f6f6f'},splitLine:{lineStyle:{color:'#f4f4f4'}}},series:[{type:'bar',data:yieldHist.map(d=>d[1]),itemStyle:{color:IBM_TEAL,borderRadius:[3,3,0,0]},label:{show:true,position:'top',fontSize:10,color:'#6f6f6f'}}]});
+  window.addEventListener('resize',()=>c.resize());
+})();
+(()=>{
+  const c=echarts.init(document.getElementById('histPrice'));
+  c.setOption({grid:{top:20,right:20,bottom:50,left:55},tooltip:{trigger:'axis',backgroundColor:'#fff',borderColor:'#e0e0e0',textStyle:{color:'#1f2328',fontSize:12}},xAxis:{type:'category',data:priceHist.map(d=>d[0]),axisLabel:{fontSize:10,color:'#1f2328',rotate:30},name:'Price Range ($/lb)',nameLocation:'middle',nameGap:36,nameTextStyle:{fontSize:11,color:'#6f6f6f'}},yAxis:{type:'value',name:'Frequency',nameLocation:'middle',nameGap:38,axisLabel:{fontSize:10,color:'#6f6f6f'},splitLine:{lineStyle:{color:'#f4f4f4'}}},series:[{type:'bar',data:priceHist.map(d=>d[1]),itemStyle:{color:IBM_ORANGE,borderRadius:[3,3,0,0]},label:{show:true,position:'top',fontSize:10,color:'#6f6f6f'}}]});
+  window.addEventListener('resize',()=>c.resize());
+})();
+
+// --- BOX PLOT ---
+(()=>{
+  const c=echarts.init(document.getElementById('boxYield'));
+  c.setOption({
+    grid:{top:20,right:20,bottom:40,left:55},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},backgroundColor:'#fff',borderColor:'#e0e0e0',textStyle:{color:'#1f2328',fontSize:11},formatter:function(params){const p=params[0];return `<b>${p.name}</b><br/>Min: ${p.data[1]} lbs<br/>Q1: ${p.data[2]} lbs<br/>Median: ${p.data[3]} lbs<br/>Q3: ${p.data[4]} lbs<br/>Max: ${p.data[5]} lbs`;}},
+    xAxis:{type:'category',data:boxData.map(d=>d.y),axisLabel:{fontSize:9,color:'#6f6f6f',rotate:35},axisLine:{lineStyle:{color:'#e0e0e0'}}},
+    yAxis:{type:'value',name:'Yield (lbs/colony)',nameLocation:'middle',nameGap:42,axisLabel:{fontSize:10,color:'#6f6f6f'},splitLine:{lineStyle:{color:'#f4f4f4'}}},
+    series:[{type:'boxplot',data:boxData.map(d=>d.q),itemStyle:{color:'#dde1ff',borderColor:IBM_BLUE,borderWidth:1.5},boxWidth:['40%','80%']}]
+  });
+  window.addEventListener('resize',()=>c.resize());
+})();
+
+// --- SCATTER ---
+(()=>{
+  const c=echarts.init(document.getElementById('scatterPlot'));
+  c.setOption({
+    grid:{top:20,right:20,bottom:55,left:70},
+    tooltip:{trigger:'item',backgroundColor:'#fff',borderColor:'#e0e0e0',textStyle:{color:'#1f2328',fontSize:12},formatter:p=>`<b>${p.data[2]}</b> (${p.data[3]})<br/>Colonies: ${p.data[0]}K<br/>Production: ${p.data[1].toFixed(2)}M lbs`},
+    xAxis:{type:'value',name:'Colony Count (thousands)',nameLocation:'middle',nameGap:38,axisLabel:{fontSize:10,color:'#6f6f6f'},splitLine:{lineStyle:{color:'#f4f4f4'}}},
+    yAxis:{type:'value',name:'Production (million lbs)',nameLocation:'middle',nameGap:50,axisLabel:{fontSize:10,color:'#6f6f6f'},splitLine:{lineStyle:{color:'#f4f4f4'}}},
+    series:[{type:'scatter',data:scatterData,symbolSize:function(d){return Math.max(6,Math.min(20,d[1]*0.9+5));},itemStyle:{color:IBM_BLUE,opacity:0.75,borderColor:'#fff',borderWidth:1}}]
+  });
+  window.addEventListener('resize',()=>c.resize());
+})();
+
+// --- HEATMAP ---
+(()=>{
+  const labels=['Colonies','Yield/Col','Production','Stocks','Avg Price','Value'];
+  const keys=['Colonies_Number','Yield_Per_Colony','Production','Stocks','Average_Price','Value_Of_Production'];
+  const data=[];
+  for(let i=0;i<keys.length;i++) for(let j=0;j<keys.length;j++) data.push([j,i,corrMatrix[keys[i]][keys[j]]]);
+  const c=echarts.init(document.getElementById('heatmap'));
+  c.setOption({
+    grid:{top:30,right:20,bottom:70,left:70},
+    tooltip:{formatter:p=>`${labels[p.data[1]]} × ${labels[p.data[0]]}<br/>r = <b>${p.data[2]}</b>`,backgroundColor:'#fff',borderColor:'#e0e0e0',textStyle:{color:'#1f2328',fontSize:12}},
+    xAxis:{type:'category',data:labels,axisLabel:{fontSize:10,color:'#1f2328',rotate:30}},
+    yAxis:{type:'category',data:labels,axisLabel:{fontSize:10,color:'#1f2328'}},
+    visualMap:{min:-1,max:1,calculable:true,orient:'horizontal',left:'center',bottom:4,textStyle:{fontSize:10,color:'#6f6f6f'},inRange:{color:['#da1e28','#f4f4f4','#0f62fe']}},
+    series:[{type:'heatmap',data:data,label:{show:true,formatter:p=>p.data[2].toFixed(2),fontSize:9,color:'#1f2328'},itemStyle:{borderColor:'#fff',borderWidth:2},emphasis:{itemStyle:{shadowBlur:10}}}]
+  });
+  window.addEventListener('resize',()=>c.resize());
+})();
+
+// --- ALL STATES BAR ---
+(()=>{
+  const c=echarts.init(document.getElementById('barAllStates'));
+  c.setOption({
+    grid:{top:16,right:55,bottom:16,left:95,containLabel:false},
+    tooltip:{trigger:'axis',backgroundColor:'#fff',borderColor:'#e0e0e0',textStyle:{color:'#1f2328',fontSize:11}},
+    xAxis:{type:'value',axisLabel:{fontSize:9,color:'#6f6f6f'},splitLine:{lineStyle:{color:'#f4f4f4'}}},
+    yAxis:{type:'category',data:allStateProd.map(d=>d[0]).reverse(),axisLabel:{fontSize:9,color:'#1f2328',width:90,overflow:'truncate'},axisLine:{lineStyle:{color:'#e0e0e0'}}},
+    series:[{type:'bar',data:allStateProd.map(d=>d[1]).reverse(),itemStyle:{color:function(p){const v=p.data;return v>200?IBM_BLUE:v>100?'#1192e8':v>40?'#4589ff':v>10?'#78a9ff':'#a6c8ff';},borderRadius:[0,3,3,0]},label:{show:true,position:'right',fontSize:8,color:'#6f6f6f',formatter:v=>v.value>8?v.value.toFixed(0):''}}]
+  });
+  window.addEventListener('resize',()=>c.resize());
+})();
+
+// --- FILTER INTERACTIVITY ---
+const themeColors={blue:[IBM_BLUE,IBM_GREEN,IBM_ORANGE,IBM_PURPLE],green:['#24a148','#0f62fe','#009d9a','#198038'],purple:['#8a3ffc','#0f62fe','#ff832b','#da1e28']};
+function applyTheme(){
+  const t=document.getElementById('themeFilter').value;
+  const cols=themeColors[t];
+  renderLine(charts['lineProduction'].c,yearlyProd.map(d=>d[0]),[{name:'Production',data:yearlyProd.map(d=>d[1])}],cols[0]);
+  renderLine(charts['linePrice'].c,yearlyPrice.map(d=>d[0]),[{name:'Price',data:yearlyPrice.map(d=>d[1])}],cols[1]);
+  renderLine(charts['lineColonies'].c,yearlyColonies.map(d=>d[0]),[{name:'Colonies',data:yearlyColonies.map(d=>d[1])}],cols[2]);
+  renderLine(charts['lineValue'].c,yearlyValue.map(d=>d[0]),[{name:'Value',data:yearlyValue.map(d=>d[1])}],cols[3]);
+  renderBar(charts['barTop10Prod'].c,top10Prod.map(d=>d[0]),top10Prod.map(d=>d[1]),cols[0],true);
+  renderBar(charts['barAvgYield'].c,avgYieldByState.map(d=>d[0]),avgYieldByState.map(d=>d[1]),cols[1],true);
+}
+
+function highlightEra(){
+  const e=document.getElementById('eraFilter').value;
+  const ranges={early:[1995,2001],growth:[2002,2009],recent:[2010,2021],all:[1995,2021]};
+  const [s,end]=ranges[e];
+  const filtProd=yearlyProd.filter(d=>d[0]>=s&&d[0]<=end);
+  const filtPrice=yearlyPrice.filter(d=>d[0]>=s&&d[0]<=end);
+  const filtCols=yearlyColonies.filter(d=>d[0]>=s&&d[0]<=end);
+  const filtVal=yearlyValue.filter(d=>d[0]>=s&&d[0]<=end);
+  renderLine(charts['lineProduction'].c,filtProd.map(d=>d[0]),[{name:'Production',data:filtProd.map(d=>d[1])}],IBM_BLUE);
+  renderLine(charts['linePrice'].c,filtPrice.map(d=>d[0]),[{name:'Price',data:filtPrice.map(d=>d[1])}],IBM_GREEN);
+  renderLine(charts['lineColonies'].c,filtCols.map(d=>d[0]),[{name:'Colonies',data:filtCols.map(d=>d[1])}],IBM_ORANGE);
+  renderLine(charts['lineValue'].c,filtVal.map(d=>d[0]),[{name:'Value',data:filtVal.map(d=>d[1])}],IBM_PURPLE);
+}
+</script>
+</body>
+</html>
